@@ -1,4 +1,3 @@
-# AutoGrafik
 
 ## Zastosowanie
 
@@ -17,3 +16,14 @@ https://docs.google.com/spreadsheets/d/ **1AbCdefGhIjKlMnOpQrStUvWxYz1234567890*
  - Kliknij **Uruchom** na stronie ze skryptem
  - Nadaj odpowiednie uprawnienia
  - W celu automatyzacji skryptu należy wejść w **reguły** i dodać **wyzwalacz**
+## Features
+
+- Różne godziny rozpoczęcia zmiany
+- Alerty i O1/O2
+- Nocki/Delegacje
+
+
+## Roadmap
+
+- Add more integrations
+
