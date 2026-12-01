@@ -13,25 +13,25 @@ function synchronizujGrafikZKalendarzem() {
     "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"
   ];
 
-  // Mapa zmian z opcjonalnym własnym tytułem (jeśli brak pola 'tytul', ustawi "Praca")
+  // Mapa zmian: dodanie 'calodniowe: true' tworzy pasek na górze dnia zamiast konkretnych godzin
   const godzinyZmian = {
-    "6":    { start: [6, 0],  koniec: [14, 0] },
-    "6A":   { start: [6, 0],  koniec: [14, 0], tytul: "Alerty" },
-    "7":    { start: [7, 0],  koniec: [15, 0] },
-    "7O1":  { start: [7, 0],  koniec: [15, 0], tytul: "O1" },
-    "7O2":  { start: [7, 0],  koniec: [15, 0], tytul: "O2" },
-    "9":    { start: [9, 0],  koniec: [17, 0] },
-    "12A":  { start: [12, 0], koniec: [20, 0], tytul: "Alerty" },
-    "14":   { start: [14, 0], koniec: [22, 0] },
-    "14O1": { start: [14, 0], koniec: [22, 0], tytul: "O1" },
-    "14O2": { start: [14, 0], koniec: [22, 0], tytul: "O2" },
-    "14A":  { start: [14, 0], koniec: [22, 0], tytul: "Alerty" },
-    "14:30":   { start: [14, 30], koniec: [22, 30] }
+    "6":     { start: [6, 0],   koniec: [14, 0] },
+    "6A":    { start: [6, 0],   koniec: [14, 0], tytul: "Alerty" },
+    "7":     { start: [7, 0],   koniec: [15, 0] },
+    "7O1":   { start: [7, 0],   koniec: [15, 0], tytul: "O1" },
+    "7O2":   { start: [7, 0],   koniec: [15, 0], tytul: "O2" },
+    "9":     { start: [9, 0],   koniec: [17, 0] },
+    "12A":   { start: [12, 0],  koniec: [20, 0], tytul: "Alerty" },
+    "14":    { start: [14, 0],  koniec: [22, 0] },
+    "14O1":  { start: [14, 0],  koniec: [22, 0], tytul: "O1" },
+    "14O2":  { start: [14, 0],  koniec: [22, 0], tytul: "O2" },
+    "14A":   { start: [14, 0],  koniec: [22, 0], tytul: "Alerty" },
+    "14:30": { start: [14, 30], koniec: [22, 30] },
+    "D":     { calodniowe: true, tytul: "Nocka / Delegacja" }
   };
 
   karty.forEach(karta => {
     const nazwaKarty = karta.getName().trim().toLowerCase();
-    
     if (!miesiace.includes(nazwaKarty)) return;
 
     const dane = karta.getDataRange().getValues();
@@ -60,10 +60,7 @@ function synchronizujGrafikZKalendarzem() {
       if (!dataDnia) continue;
 
       const plan = godzinyZmian[kodZmiany];
-      const start = new Date(dataDnia.getFullYear(), dataDnia.getMonth(), dataDnia.getDate(), plan.start[0], plan.start[1]);
-      const koniec = new Date(dataDnia.getFullYear(), dataDnia.getMonth(), dataDnia.getDate(), plan.koniec[0], plan.koniec[1]);
-
-      // Pobieramy tytuł z mapy zmian lub ustawiamy domyślne "Praca"
+      const czyCalodniowe = Boolean(plan.calodniowe);
       const tytulWydarzenia = plan.tytul || "HD";
 
       const poczatekDnia = new Date(dataDnia.getFullYear(), dataDnia.getMonth(), dataDnia.getDate(), 0, 0, 0);
@@ -72,25 +69,57 @@ function synchronizujGrafikZKalendarzem() {
 
       let juzIstnieje = false;
 
-      istniejace.forEach(ev => {
-        if (ev.getDescription() === "AUTO_GRAFIK") {
-          // Aktualizujemy, jeśli zmieniły się godziny LUB zmieniła się nazwa zmiany (np. z 7 na 7O1)
-          if (
-            ev.getStartTime().getTime() !== start.getTime() ||
-            ev.getEndTime().getTime() !== koniec.getTime() ||
-            ev.getTitle() !== tytulWydarzenia
-          ) {
-            ev.setTime(start, koniec);
-            ev.setTitle(tytulWydarzenia);
+      if (czyCalodniowe) {
+        // --- OBSŁUGA WYDARZENIA CAŁODNIOWEGO ---
+        istniejace.forEach(ev => {
+          if (ev.getDescription() === "AUTO_GRAFIK") {
+            if (!ev.isAllDayEvent()) {
+              // Jeśli wcześniej była zwykła zmiana godzinowa, usuwamy ją, by zastąpić całodniową
+              ev.deleteEvent();
+            } else {
+              if (ev.getTitle() !== tytulWydarzenia) {
+                ev.setTitle(tytulWydarzenia);
+              }
+              juzIstnieje = true;
+            }
           }
-          juzIstnieje = true;
-        }
-      });
-
-      if (!juzIstnieje) {
-        kalendarz.createEvent(tytulWydarzenia, start, koniec, {
-          description: "AUTO_GRAFIK"
         });
+
+        if (!juzIstnieje) {
+          kalendarz.createAllDayEvent(tytulWydarzenia, poczatekDnia, {
+            description: "AUTO_GRAFIK"
+          });
+        }
+
+      } else {
+        // --- OBSŁUGA STANDARDOWEJ ZMIANY GODZINOWEJ ---
+        const start = new Date(dataDnia.getFullYear(), dataDnia.getMonth(), dataDnia.getDate(), plan.start[0], plan.start[1]);
+        const koniec = new Date(dataDnia.getFullYear(), dataDnia.getMonth(), dataDnia.getDate(), plan.koniec[0], plan.koniec[1]);
+
+        istniejace.forEach(ev => {
+          if (ev.getDescription() === "AUTO_GRAFIK") {
+            if (ev.isAllDayEvent()) {
+              // Jeśli wcześniej było całodniowe "D", usuwamy je, by wstawić zwykłą zmianę
+              ev.deleteEvent();
+            } else {
+              if (
+                ev.getStartTime().getTime() !== start.getTime() ||
+                ev.getEndTime().getTime() !== koniec.getTime() ||
+                ev.getTitle() !== tytulWydarzenia
+              ) {
+                ev.setTime(start, koniec);
+                ev.setTitle(tytulWydarzenia);
+              }
+              juzIstnieje = true;
+            }
+          }
+        });
+
+        if (!juzIstnieje) {
+          kalendarz.createEvent(tytulWydarzenia, start, koniec, {
+            description: "AUTO_GRAFIK"
+          });
+        }
       }
     }
   });
