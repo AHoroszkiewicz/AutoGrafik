@@ -3,7 +3,6 @@ function synchronizujGrafikZKalendarzem() {
   const NAZWA_PRACOWNIKA = "...";
   const ID_KALENDARZA = "...";
   
-  const ROK = 2026; // Zmień na 2027, gdy wejdzie nowy rok
   const CZAS_ZMIANY_W_GODZINACH = 8;
   const DOMYSLNY_TYTUL = "HD";
 
@@ -32,7 +31,7 @@ function synchronizujGrafikZKalendarzem() {
 
     const zakres = karta.getDataRange();
     const dane = zakres.getValues();
-    const tla = zakres.getBackgrounds(); // Pobieramy macierz kolorów tła w formacie HEX (np. "#ff0000")
+    const tla = zakres.getBackgrounds();
 
     if (dane.length < 2) return;
 
@@ -48,7 +47,7 @@ function synchronizujGrafikZKalendarzem() {
 
     const wierszDat = dane[0];
     const wierszZmian = dane[indeksPracownika];
-    const wierszKolorow = tla[indeksPracownika]; // Kolory tła w Twoim wierszu
+    const wierszKolorow = tla[indeksPracownika];
 
     for (let c = 4; c < wierszDat.length; c++) {
       const surowaData = wierszDat[c];
@@ -57,10 +56,9 @@ function synchronizujGrafikZKalendarzem() {
 
       if (!surowaData || !kodZmiany) continue;
 
-      const dataDnia = parsujDate(surowaData, ROK);
+      const dataDnia = parsujDate(surowaData);
       if (!dataDnia) continue;
 
-      // Dopasowujemy kolor z arkusza do palety Kalendarza Google (null jeśli tło jest białe)
       const kolorKalendarza = dopasujKolorKalendarza(kolorTlaHex);
 
       const poczatekDnia = new Date(dataDnia.getFullYear(), dataDnia.getMonth(), dataDnia.getDate(), 0, 0, 0);
@@ -143,7 +141,6 @@ function synchronizujGrafikZKalendarzem() {
   });
 }
 
-// Ustawia kolor tylko wtedy, gdy różni się od obecnego (oszczędza limity zapytań API Google)
 function ustawKolorWydarzenia(ev, docelowyKolor) {
   const docelowyStr = docelowyKolor ? String(docelowyKolor) : "";
   if (ev.getColor() !== docelowyStr) {
@@ -151,33 +148,29 @@ function ustawKolorWydarzenia(ev, docelowyKolor) {
   }
 }
 
-// Znajduje najbliższy z 11 dostępnych kolorów Kalendarza Google na podstawie HEX z komórki
 function dopasujKolorKalendarza(hex) {
   if (!hex) return null;
   const czystyHex = hex.toLowerCase().trim();
 
-  // Ignorujemy białe i niemal białe tło (zostaje domyślny kolor kalendarza)
   if (czystyHex === "#ffffff" || czystyHex === "#fff") return null;
 
   const rgb = hexNaRgb(czystyHex);
   if (!rgb) return null;
 
-  // Jeśli tło jest bardzo jasne (np. lekki szary/białawy odcień), również traktujemy jako brak koloru
   if (rgb.r > 245 && rgb.g > 245 && rgb.b > 245) return null;
 
-  // Oficjalna paleta 11 kolorów wydarzeń w Kalendarzu Google
   const paletaKalendarza = [
-    { kolor: CalendarApp.EventColor.PALE_BLUE,   rgb: { r: 164, g: 189, b: 252 } }, // Lawendowy
-    { kolor: CalendarApp.EventColor.PALE_GREEN,  rgb: { r: 122, g: 231, b: 191 } }, // Szałwiowy
-    { kolor: CalendarApp.EventColor.MAUVE,       rgb: { r: 219, g: 173, b: 255 } }, // Winogronowy
-    { kolor: CalendarApp.EventColor.PALE_RED,    rgb: { r: 255, g: 136, b: 124 } }, // Flamingowy
-    { kolor: CalendarApp.EventColor.YELLOW,      rgb: { r: 251, g: 215, b: 91 } },  // Bananowy
-    { kolor: CalendarApp.EventColor.ORANGE,      rgb: { r: 255, g: 184, b: 120 } }, // Mandarynkowy
-    { kolor: CalendarApp.EventColor.CYAN,        rgb: { r: 70,  g: 214, b: 219 } }, // Pawi
-    { kolor: CalendarApp.EventColor.GRAY,        rgb: { r: 225, g: 225, b: 225 } }, // Grafitowy
-    { kolor: CalendarApp.EventColor.BLUE,        rgb: { r: 84,  g: 132, b: 237 } }, // Jagodowy
-    { kolor: CalendarApp.EventColor.GREEN,       rgb: { r: 81,  g: 183, b: 73 } },  // Bazyliowy
-    { kolor: CalendarApp.EventColor.RED,         rgb: { r: 220, g: 33,  b: 39 } }   // Pomidorowy
+    { kolor: CalendarApp.EventColor.PALE_BLUE,   rgb: { r: 164, g: 189, b: 252 } },
+    { kolor: CalendarApp.EventColor.PALE_GREEN,  rgb: { r: 122, g: 231, b: 191 } },
+    { kolor: CalendarApp.EventColor.MAUVE,       rgb: { r: 219, g: 173, b: 255 } },
+    { kolor: CalendarApp.EventColor.PALE_RED,    rgb: { r: 255, g: 136, b: 124 } },
+    { kolor: CalendarApp.EventColor.YELLOW,      rgb: { r: 251, g: 215, b: 91 } },
+    { kolor: CalendarApp.EventColor.ORANGE,      rgb: { r: 255, g: 184, b: 120 } },
+    { kolor: CalendarApp.EventColor.CYAN,        rgb: { r: 70,  g: 214, b: 219 } },
+    { kolor: CalendarApp.EventColor.GRAY,        rgb: { r: 225, g: 225, b: 225 } },
+    { kolor: CalendarApp.EventColor.BLUE,        rgb: { r: 84,  g: 132, b: 237 } },
+    { kolor: CalendarApp.EventColor.GREEN,       rgb: { r: 81,  g: 183, b: 73 } },
+    { kolor: CalendarApp.EventColor.RED,         rgb: { r: 220, g: 33,  b: 39 } }
   ];
 
   let najlepszyKolor = null;
@@ -207,7 +200,7 @@ function hexNaRgb(hex) {
   } : null;
 }
 
-function parsujDate(wartosc, domyslnyRok) {
+function parsujDate(wartosc) {
   if (wartosc instanceof Date && !isNaN(wartosc)) {
     return wartosc;
   }
@@ -216,7 +209,8 @@ function parsujDate(wartosc, domyslnyRok) {
   if (dopasowanie) {
     const dzien = parseInt(dopasowanie[1], 10);
     const miesiac = parseInt(dopasowanie[2], 10) - 1;
-    return new Date(domyslnyRok, miesiac, dzien);
+    const biezacyRok = new Date().getFullYear();
+    return new Date(biezacyRok, miesiac, dzien);
   }
   return null;
 }
