@@ -12,7 +12,6 @@ https://docs.google.com/spreadsheets/d/ **1AbCdefGhIjKlMnOpQrStUvWxYz1234567890*
  - Wklej ID arkusza do **ID_ARKUSZA_Z_GRAFIKIEM**
  - Skopiuj swoje imie i nazwisko z arkusza i wklej do **NAZWA_PRACOWNIKA**
  - Skopiuj ID kalendarza z nowo utworzonego kalendarza i wklej do **ID_KALENDARZA**
- - Popraw **ROK** na aktualny rok
  - Kliknij **Uruchom** na stronie ze skryptem
  - Nadaj odpowiednie uprawnienia
  - W celu automatyzacji skryptu należy wejść w **reguły** i dodać **wyzwalacz**
