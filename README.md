@@ -3,8 +3,8 @@
 
 By skorzystać z projektu:
 
- - Utwórz nowy kalendarz google na koncie firmowym (nie musi być nowy, musi być na koncie firmowym)
- - Zaloguj się na stronie https://script.google.com/ kontem firmowym
+ - Utwórz nowy kalendarz google na koncie firmowym (nie musi być nowy, musi być na koncie służbowym)
+ - Zaloguj się na stronie https://script.google.com/ kontem służbowym
  - Utwórz nowy projekt
  - Do projektu wklej zawartość pliku **Kod.gs**
  - Skopiuj ID pliku z grafikiem z paska adresu przeglądarki – to ciąg znaków między /d/ a /edit np.:
