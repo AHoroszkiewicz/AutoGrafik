@@ -21,6 +21,7 @@ https://docs.google.com/spreadsheets/d/ **1AbCdefGhIjKlMnOpQrStUvWxYz1234567890*
 - Różne godziny rozpoczęcia zmiany
 - Alerty i O1/O2
 - Nocki/Delegacje
+- Kolory kalendarza bazowane na arkuszu
 
 
 ## Roadmap
